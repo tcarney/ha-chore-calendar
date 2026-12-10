@@ -4,16 +4,19 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## Project Overview
 
-**Chore Calendar** (domain `chore_calendar`) is a Home Assistant custom integration for recurring household chores, distributed through the Home Assistant Marketplace (HACS). Core integration and card are complete.
+**Chore Calendar** (domain `chore_calendar`) is a Home Assistant custom integration for recurring household chores, distributed through the Home Assistant Marketplace.
 
-- `README.md`: user-facing documentation. Features, install, chore model, services, card configuration, events.
-- `SPECS.md`: design specification. Design decisions, state machines, storage schema, card internals.
+- `README.md`: end-user docs. Install, card usage and options, NFC tags, troubleshooting.
+- `docs/automations.md`: reference for every action, chore option, sensor attribute, and event.
+- `docs/architecture.md`: internals. State machines, skip and streak rules, storage schema, card internals.
+- `docs/work/`: gitignored scratch (plans, handoffs, PR drafts). Never a source of truth.
 
 Do not restate the contents of those files here. Point to them.
 
 ## Development Commands
 
 Always use project scripts. Never run `hass`, `pip`, or `pytest` directly.
+Scripts need the dev container's venv (`.local/ha-venv`); on the host they exit with "Virtual environment not found".
 
 ```bash
 script/check                          # Full validation (type-check + lint + spell). Run before committing.
@@ -58,10 +61,10 @@ Logs appear in the terminal running `./script/develop` and in `config/home-assis
 
 ## Architecture
 
-`SPECS.md` is the reference for architecture, naming, entity model, and storage. The rules below are the ones most often needed while writing code.
+`docs/architecture.md` is the reference for architecture, naming, entity model, and storage. The rules below are the ones most often needed while writing code.
 
-- **Naming:** public API (services, events) says "item" (`create_item`, `complete_item`). Internal models say "chore" (`BaseChore`, `ScheduledChore`, `IntervalChore`, `OneshotChore`). Class prefix is `ChoreCalendar`.
-- **Mutations go through services**, never entities. Single-chore services accept a sensor entity_id (chore inferred) or a calendar entity_id plus `item` (name or UID). List-level services require the calendar entity.
+- **Naming:** public API (actions, events) says "item" (`create_item`, `complete_item`). Internal models say "chore" (`BaseChore`, `ScheduledChore`, `IntervalChore`, `OneshotChore`). Class prefix is `ChoreCalendar`.
+- **Chore writes go through actions and the todo entity.** No button entities, no options flow. Single-chore actions accept a sensor entity_id (chore inferred) or a calendar entity_id plus `item` (name or UID). List-level actions require the calendar entity.
 - **Layout:** flat modules. The only sub-package is `models/` (one file per chore type). Card source lives in `card/`, and the built JS is copied to `custom_components/chore_calendar/www/`.
 - **Service registration:** in `async_setup()`, never `async_setup_entry()` (Quality Scale requirement).
 - **Config entry data:** `entry.runtime_data`, typed `ChoreCalendarData`.
@@ -71,7 +74,8 @@ Logs appear in the terminal running `./script/develop` and in `config/home-assis
 
 - **Tests:** write tests for new features and bug fixes. Follow the existing patterns in `tests/`.
 - **Docs:** do not create markdown files without explicit permission. Extend existing docs.
-- **Translations:** business logic first. Update `translations/en.json` only when asked or at feature completion. `strings.json` and `translations/en.json` must stay byte-for-byte identical. `script/check` diffs them and fails on drift. Never update other language files without asking first.
+- **Docs follow behavior.** In the same change: user-visible card or setup behavior → `README.md`; action fields, attributes, events → `docs/automations.md` (and `services.yaml`); internal rules → `docs/architecture.md`.
+- **Translations:** edit `strings.json`, then copy it to `translations/en.json`; `script/check` fails if they differ. Never update other language files without asking first.
 - **Scope:** implement features completely. A new sensor needs the entity class, platform init, and descriptions in one change. For multiple independent features, do one at a time and suggest a commit between each.
 - **Large changes:** for refactors touching more than 10 files, or architectural changes, propose a plan and get explicit confirmation before starting.
 - **Research first:** do not guess HA patterns. Look them up at [developers.home-assistant.io](https://developers.home-assistant.io/). HA evolves rapidly, so verify current best practices.
@@ -87,5 +91,3 @@ This project follows the [Open Home Foundation AI policy](https://developers.hom
 - **Disclose quoted AI output.** If AI output belongs in a comment, keep it short, put it in a `>` quote block, label it as AI-generated, and pair it with the maintainer's own commentary on why it matters.
 - **Treat AI review comments as fallible**, including bots on this repo's PRs. Verify each claim against the code before acting on it. A brief explanation is enough to push back. Maintainers have the final say.
 - **Upstream contributions** follow the target repo's issue and PR templates. Bypassing a template is itself treated as a sign of automation.
-
-Commits keep the `Co-Authored-By` trailer. Attribution is disclosure, and never a substitute for review.

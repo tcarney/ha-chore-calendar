@@ -1,6 +1,6 @@
-# Chore Calendar Design Spec
+# Chore Calendar architecture
 
-Design decisions and internals for the Chore Calendar integration and card. User-facing behavior, service arguments, card options, and event payload examples live in `README.md`. This document explains why things work the way they do and how they are implemented.
+Design decisions and internals for the Chore Calendar integration and card. Setup and card options live in the [README](../README.md). Action arguments, sensor attributes, and event payloads live in the [automations reference](automations.md). This document explains why things work the way they do and how they are implemented.
 
 ## Key Design Decisions
 
@@ -150,9 +150,9 @@ Surfaces read `current_streak(now)`, which returns 0 while the chore is `overdue
 - **Unconditional override.** While set, `skipped_until` holds in both directions (an earlier value is honored) and does not lapse when the natural cadence catches up. It is released only by a completion (`apply_completion`), an explicit clear (todo due date cleared), or a schedule change via `update_item`. The override rescheduled the old occurrence, so a recurrence or `due_datetime` change resets it. This keeps `compute_next_due` pinned to `skipped_until` after the chore goes overdue, so consumers such as the card's "overdue by" reading measure from `skipped_until + grace_period` instead of a stale natural anchor. The natural anchor cannot overtake an override on its own. Scheduled pins to the oldest uncompleted period, and interval and oneshot anchors are fixed until completion, so there is no fallthrough case.
 - **Defaults when `until` is omitted**, via `apply_default_skip`:
   - *Scheduled*: the next occurrence's period-due strictly after now. Walks forward past the pinned overdue period so the skip cannot land in the past. Skipping while overdue therefore discards the missed run, the same as completing does.
-- **Missed occurrences start at `skipped_until`.** Periods between the natural anchor and the skip target were deferred, so they count as skipped rather than missed. Once the skip target's grace period lapses, the missed walk runs from `skipped_until` along the natural grid after it.
   - *Interval*: `now + interval`, season-filtered.
   - *Oneshot*: clears `due_datetime`.
+- **Missed occurrences start at `skipped_until`.** Periods between the natural anchor and the skip target were deferred, so they count as skipped rather than missed. Once the skip target's grace period lapses, the missed walk runs from `skipped_until` along the natural grid after it.
 - **Completion resolves the skip from the completion time.** `apply_completion` keeps `skipped_until` only when it is later than the natural next due computed with the override lifted (`_skip_outlives_completion`); otherwise the skip clears. A terminal completion never keeps it. For a scheduled chore this means an early completion (before the skipped occurrence's pending window) leaves the deferral in place, while an in-window completion satisfies the occurrence and clears it. Keeping the skip after an in-window completion would pin the chore at `skipped_until` as `completed` forever, because `last_completed >= pending_at` holds against the override, so the caller cannot choose. The pre-completion value is always saved to `previous_skipped_until` and restored by `uncomplete_item`.
 - **Events**: the resulting transition fires `chore_calendar_status_changed` with `source=skip`. A skip whose transition is `completed → completed` fires nothing.
 - **Scope**: per chore only. List-level skip is deferred.
@@ -183,7 +183,7 @@ The todo entity advertises `CREATE_TODO_ITEM | UPDATE_TODO_ITEM | SET_DESCRIPTIO
 
 ### Events Vocabulary
 
-Three events make up the public automation surface. Lifecycle CRUD pairs (created, deleted) are dedicated events. Status transitions are unified under `chore_calendar_status_changed` with a `source` field describing the cause. Payloads, examples, and the `source` table are in the README's Automation Events section.
+Three events make up the public automation surface. Lifecycle CRUD pairs (created, deleted) are dedicated events. Status transitions are unified under `chore_calendar_status_changed` with a `source` field describing the cause. Payloads, examples, and the `source` table are in the [automations reference](automations.md#events).
 
 The coordinator stores per-uid source overrides in `_pending_sources`, populated by service handlers via `mark_source(uid, source)` and consumed exactly once per refresh tick. Pending sources are dropped after each tick whether or not a transition fired, so a service action that does not flip status cannot bleed its source into a later natural transition.
 
@@ -283,7 +283,7 @@ The recurrence-model work bumped storage twice. v3 to v4 rewrote scheduled sched
 
 ## Lovelace Card
 
-The custom card (`chore-calendar-card`) displays chores from one or more `chore_calendar` lists in a unified timeline. It lives in this monorepo under `card/`, tightly coupled to the integration for simpler distribution and versioning. Configuration options, YAML examples, action types, and dialog behavior are documented in the README's Dashboard Card section.
+The custom card (`chore-calendar-card`) displays chores from one or more `chore_calendar` lists in a unified timeline. It lives in this monorepo under `card/`, tightly coupled to the integration for simpler distribution and versioning. Configuration options, action types, and dialog behavior are documented in the README's [Use the card](../README.md#use-the-card) section.
 
 ### Timeline View
 
