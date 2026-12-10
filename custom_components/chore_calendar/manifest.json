@@ -16,6 +16,7 @@
     "http"
   ],
   "documentation": "https://github.com/tcarney/ha-chore-calendar",
+  "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/tcarney/ha-chore-calendar/issues",
   "requirements": [
