@@ -191,7 +191,7 @@ The coordinator stores per-uid source overrides in `_pending_sources`, populated
 
 ### Storage Schema
 
-File: `.storage/chore_calendar.{entry_id}` (one per list). Current version is 5.
+File: `.storage/chore_calendar.{entry_id}` (one per list, deleted by `async_remove_entry` when the entry is removed). Current version is 5.
 
 ```json
 {

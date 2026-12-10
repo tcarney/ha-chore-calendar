@@ -202,5 +202,5 @@ class ChoreStore:
         await self.async_save()
 
     async def async_remove(self) -> None:
-        """Remove the storage file entirely (used on entry removal)."""
+        """Remove the storage file entirely (called from async_remove_entry)."""
         await self._store.async_remove()

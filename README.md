@@ -215,7 +215,7 @@ To report a bug, open the menu on the list's integration entry, select **Downloa
 
 ## Removal
 
-1. Go to **Settings** > **Devices & services** > **Chore Calendar** and delete each entry.
+1. Go to **Settings** > **Devices & services** > **Chore Calendar** and delete each entry. This deletes the entry's chores.
 2. Remove the Chore Calendar cards from your dashboards.
 3. Uninstall **Chore Calendar** from **Settings** > **Marketplace**.
 4. Restart Home Assistant.

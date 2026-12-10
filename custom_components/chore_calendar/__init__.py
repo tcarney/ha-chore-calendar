@@ -143,3 +143,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ChoreCalendarConfigEntry
 async def async_unload_entry(hass: HomeAssistant, entry: ChoreCalendarConfigEntry) -> bool:
     """Unload a Chore Calendar config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ChoreCalendarConfigEntry) -> None:
+    """Delete a removed list's storage file."""
+    # A fresh store, because the entry is already unloaded and its runtime_data is stale.
+    await ChoreStore(hass, entry.entry_id).async_remove()
