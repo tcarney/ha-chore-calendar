@@ -105,6 +105,16 @@ async def _async_register_card_resource(hass: HomeAssistant, resource_url: str) 
     _LOGGER.debug("Registered card as Lovelace resource (ID %s)", data[CONF_ID])
 
 
+def _card_mtime(card_path: Path) -> int | None:
+    """Return the card file's mtime in whole seconds, or None when the file is missing.
+
+    Blocking file system call; run it in the executor.
+    """
+    if not card_path.is_file():
+        return None
+    return int(card_path.stat().st_mtime)
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the Chore Calendar integration (register services and card)."""
     await async_register_services(hass)
@@ -113,8 +123,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     # A cache-busting hash from the file's mtime ensures browsers pick up new
     # versions without needing a hard refresh.
     card_path = Path(__file__).parent / "www" / CARD_JS
-    if card_path.is_file():
-        cache_hash = str(int(card_path.stat().st_mtime))
+    card_mtime = await hass.async_add_executor_job(_card_mtime, card_path)
+    if card_mtime is not None:
+        cache_hash = str(card_mtime)
         await hass.http.async_register_static_paths(
             [StaticPathConfig(url_path=CARD_URL_PATH, path=str(card_path), cache_headers=True)]
         )
