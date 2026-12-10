@@ -1,18 +1,18 @@
 # <img src="custom_components/chore_calendar/brand/icon.png" alt="" height="42" valign="top"> Chore Calendar
 
-Recurring household chores for Home Assistant, with a dashboard card
+Recurring household chores for Home Assistant
 
-Chore Calendar tracks chores such as "take out the trash every Tuesday" or "change the water filter 90 days after the last change", and shows which ones are due, overdue, or done. You create and complete chores from the included dashboard card. Each chore list also appears as a calendar, a todo list, and one sensor per chore, for automations. All data stays in your Home Assistant instance; there is no device or cloud service.
+Chore Calendar tracks chores such as "take out the trash every Tuesday" or "change the water filter 90 days after the last change", with a dashboard card that shows which ones are due, overdue, or done. You create, edit, and complete chores from the card. Each chore list also appears as a standard calendar, todo list, and one sensor per chore, so your chores work anywhere in Home Assistant. All data stays in your Home Assistant instance; there is no device or cloud service.
 
 ![A standard Home Assistant calendar card and the included Chore Calendar card side by side, showing the same chores in both views.](docs/images/dashboard.png)
 
 ## Features
 
-- **Dashboard card**: create, edit, complete, and skip chores from one timeline grouped by status. See [Use the card](#use-the-card).
-- **Flexible schedules**: calendar repeats (every Tuesday, last Friday of the month), intervals since the last completion, and one-time tasks. See [How chores work](#how-chores-work).
-- **NFC tags**: scan a tag to complete a chore. See [Complete chores with NFC tags](#complete-chores-with-nfc-tags).
-- **Native todo and calendar**: each list works with Home Assistant's todo-list card, calendar card, and Assist.
-- **Automations**: actions, per-chore sensors, and events. See the [automations reference](docs/automations.md).
+- **[Dashboard card](#use-the-card)**: create, edit, complete, and skip chores from one timeline grouped by status.
+- **[Flexible schedules](#how-chores-work)**: calendar repeats (every Tuesday, last Friday of the month), intervals since the last completion, and one-time tasks.
+- **[NFC tags](#complete-chores-with-nfc-tags)**: scan a tag to complete a chore.
+- **[Native todo and calendar](#use-the-native-todo-list-card)**: each list works with Home Assistant's todo-list card, calendar card, and Assist.
+- **[Automations](#automations)**: actions, per-chore sensors, and events.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -22,8 +22,7 @@ Chore Calendar tracks chores such as "take out the trash every Tuesday" or "chan
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=tcarney&repository=ha-chore-calendar&category=integration)
 
 1. Select the button above, or go to **Settings** > **Marketplace** and search for **Chore Calendar**.
-2. Select **Download**.
-3. Restart Home Assistant.
+2. Select **Install**.
 
 <details>
 <summary>Manual installation</summary>
@@ -108,7 +107,7 @@ All options are available in the card's visual editor.
 | --- | --- | --- |
 | `entities` | required | `chore_calendar` calendar entities to display. Each entry is an entity ID or an object with the `entities[]` keys below. |
 | `entities[].entity` | required | The calendar entity ID (object form). |
-| `entities[].color` | auto | Color of the list's left bar: a theme color name such as `red`, or a CSS value such as `"#4FC3F7"`. The bar shows when the card has two or more lists. |
+| `entities[].color` | auto | Color of the list's left bar: a theme color name such as `red`, or a CSS value such as `"#4FC3F7"`. |
 | `entities[].exclude` | `[]` | Statuses to hide for this list: `overdue`, `due`, `pending`, or `completed`. |
 | `title` | - | Card title. |
 | `hide_completed` | `false` | Hide the Completed section. |
@@ -174,7 +173,7 @@ Change a chore's schedule, or delete it, from the Chore Calendar card.
 
 Completed oneshots and finished series stay listed until you run the `chore_calendar.hide_completed_items` action. It hides completed items from the calendar and todo list, and deletes finished chores that are not set to persist. Recurring chores keep their history and reappear on schedule.
 
-An automation that cleans up nightly, keeping the last day of completions visible (illustrative, not tested as written):
+An automation that cleans up nightly, keeping the last day of completions visible:
 
 ```yaml
 automation:
@@ -196,7 +195,7 @@ Each list creates these entities, named after the list:
 
 - `calendar.daily_chores`: every upcoming occurrence and recent completion. Its state is `on` while any chore is due or overdue.
 - `todo.daily_chores`: the list's chores as todo items.
-- `sensor.daily_chores_<chore>`: one per chore. The state is the chore's status, and attributes include `next_due`, `last_completed`, and `streak`.
+- `sensor.daily_chores_<chore>`: one per chore. The state is the chore's status, and attributes include `next_due` and `last_completed`.
 
 The [automations reference](docs/automations.md) documents every action, chore option, sensor attribute, and event.
 

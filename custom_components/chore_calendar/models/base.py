@@ -53,8 +53,8 @@ class BaseChore(abc.ABC):
     # cycle.
     terminal: bool = False
     # When False (default), a terminal-completed chore is deleted on the next
-    # hide_completed_items / todo.remove_completed_items sweep; when True it
-    # stays in storage, re-enterable via update_item. Cross-type lifecycle
+    # chore_calendar.hide_completed_items sweep; when True it stays in
+    # storage, re-enterable via update_item. Cross-type lifecycle
     # alongside `terminal` (the OneshotChore pattern, extended to UNTIL/COUNT
     # recurring chores). Serialized within each type's `schedule` sub-dict.
     persist: bool = False
