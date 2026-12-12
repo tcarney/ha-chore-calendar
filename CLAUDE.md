@@ -8,7 +8,11 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 - `README.md`: end-user docs. Install, card usage and options, NFC tags, troubleshooting.
 - `docs/automations.md`: reference for every action, chore option, sensor attribute, and event.
-- `docs/architecture.md`: internals. State machines, skip and streak rules, storage schema, card internals.
+- `docs/architecture.md`: design overview. Components, flows, failure behavior, and decisions, with links to:
+  - `docs/chore-lifecycle.md`: status, anchor, completion, undo, streak, skip, and type-conversion rules.
+  - `docs/platforms.md`: calendar, todo, and hide-completed behavior.
+  - `docs/storage.md`: stored schema and migrations.
+  - `docs/card.md`: card internals.
 - `docs/work/`: gitignored scratch (plans, handoffs, PR drafts). Never a source of truth.
 
 Do not restate the contents of those files here. Point to them.
@@ -61,9 +65,9 @@ Logs appear in the terminal running `./script/develop` and in `config/home-assis
 
 ## Architecture
 
-`docs/architecture.md` is the reference for architecture, naming, entity model, and storage. The rules below are the ones most often needed while writing code.
+`docs/architecture.md` is the reference for architecture and naming. The entity model is in `docs/platforms.md`, and storage is in `docs/storage.md`. The rules below are the ones most often needed while writing code.
 
-- **Naming:** public API (actions, events) says "item" (`create_item`, `complete_item`). Internal models say "chore" (`BaseChore`, `ScheduledChore`, `IntervalChore`, `OneshotChore`). Class prefix is `ChoreCalendar`.
+- **Naming:** public API (actions, events) says "item" (`create_item`, `complete_item`). Internal models say "chore" (`BaseChore`, `ScheduledChore`, `IntervalChore`, `OneshotChore`). The coordinator, config flow, and calendar and todo entities use the `ChoreCalendar` class prefix; the sensor entity and store use `Chore` (`ChoreSensorEntity`, `ChoreStore`).
 - **Chore writes go through actions and the todo entity.** No button entities, no options flow. Single-chore actions accept a sensor entity_id (chore inferred) or a calendar entity_id plus `item` (name or UID). List-level actions require the calendar entity.
 - **Layout:** flat modules. The only sub-package is `models/` (one file per chore type). Card source lives in `card/`, and the built JS is copied to `custom_components/chore_calendar/www/`.
 - **Service registration:** in `async_setup()`, never `async_setup_entry()` (Quality Scale requirement).
@@ -74,7 +78,7 @@ Logs appear in the terminal running `./script/develop` and in `config/home-assis
 
 - **Tests:** write tests for new features and bug fixes. Follow the existing patterns in `tests/`.
 - **Docs:** do not create markdown files without explicit permission. Extend existing docs.
-- **Docs follow behavior.** In the same change: user-visible card or setup behavior → `README.md`; action fields, attributes, events → `docs/automations.md` (and `services.yaml`); internal rules → `docs/architecture.md`.
+- **Docs follow behavior.** In the same change: user-visible card or setup behavior → `README.md`; action fields, attributes, events → `docs/automations.md` (and `services.yaml`); internal rules → the topic document under `docs/` (`architecture.md`, `chore-lifecycle.md`, `platforms.md`, `storage.md`, or `card.md`).
 - **Translations:** edit `strings.json`, then copy it to `translations/en.json`; `script/check` fails if they differ. Never update other language files without asking first.
 - **Scope:** implement features completely. A new sensor needs the entity class, platform init, and descriptions in one change. For multiple independent features, do one at a time and suggest a commit between each.
 - **Large changes:** for refactors touching more than 10 files, or architectural changes, propose a plan and get explicit confirmation before starting.

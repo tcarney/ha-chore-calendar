@@ -86,7 +86,7 @@ class BaseChore(abc.ABC):
         completion, oneshot with no ``due_datetime``. Skip handling is
         layered on by ``_operative_due_at``, which wraps this method.
 
-        Initial-state convention (compare across types — see docs/architecture.md):
+        Initial-state convention (compare across types — see docs/chore-lifecycle.md):
 
         - ``ScheduledChore``: pins to the first active-day ``period_due``
           at or after ``created_at`` for never-completed chores; walks

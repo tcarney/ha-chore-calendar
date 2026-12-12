@@ -224,7 +224,7 @@ To report a bug, open the menu on the list's integration entry, select **Downloa
 
 Requires Docker Desktop and VS Code with the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers). Clone the repository, open it in VS Code, and select **Reopen in Container**.
 
-Project scripts and code style are in [CLAUDE.md](CLAUDE.md). Design and internals are in [docs/architecture.md](docs/architecture.md).
+Project scripts and code style are in [CLAUDE.md](CLAUDE.md). The [architecture overview](docs/architecture.md) explains the design and links the documents on chore rules, entities, storage, and the card.
 
 <!-- ha-marketplace:exclude-end -->
 
