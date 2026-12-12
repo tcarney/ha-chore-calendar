@@ -1,8 +1,7 @@
 """Tests for hide_completed_items and the persist=false oneshot deletion sweep.
 
-Covers the chore_calendar.hide_completed_items service, the
-todo.remove_completed_items / todo.remove_item entity actions, and the
-visibility filter in calendar / todo / get_items.
+Covers the chore_calendar.hide_completed_items service, the visibility filter
+in calendar / todo / get_items, and the todo entity not advertising deletion.
 """
 
 from __future__ import annotations

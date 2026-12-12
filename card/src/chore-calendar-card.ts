@@ -152,7 +152,7 @@ export class ChoreCalendarCard extends LitElement {
 
         const items = response.response?.items ?? [];
         // Per-list cutoff for hiding completed items (set by
-        // chore_calendar.hide_completed_items / todo.remove_completed_items).
+        // chore_calendar.hide_completed_items).
         // Items whose last_completed precedes this cutoff are hidden — composes
         // as AND with the optional completed_period filter applied below.
         const clearedAtMs = response.response?.completed_cleared_at

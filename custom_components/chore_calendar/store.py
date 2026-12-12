@@ -141,7 +141,7 @@ class ChoreStore:
         # per-list calendar entity without an extra registry hop.
         self.entry_id = entry_id
         # Per-list cutoff for hiding completed items (set by
-        # hide_completed_items / todo.remove_completed_items). Items whose
+        # chore_calendar.hide_completed_items). Items whose
         # last_completed precedes this datetime are hidden from the
         # calendar/todo entities. None means no cutoff is active.
         self._completed_cleared_at: datetime | None = None
@@ -202,5 +202,5 @@ class ChoreStore:
         await self.async_save()
 
     async def async_remove(self) -> None:
-        """Remove the storage file entirely (used on entry removal)."""
+        """Remove the storage file entirely (called from async_remove_entry)."""
         await self._store.async_remove()

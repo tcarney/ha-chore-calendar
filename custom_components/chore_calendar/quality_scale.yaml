@@ -11,7 +11,7 @@ rules:
   dependency-transparency: done
   docs-actions:
     status: exempt
-    comment: Custom integration; service docs in README.
+    comment: Custom integration; action docs in docs/automations.md.
   docs-high-level-description:
     status: exempt
     comment: Custom integration; described in README.
@@ -66,7 +66,7 @@ rules:
     comment: No discoverable devices or services.
   docs-data-update:
     status: exempt
-    comment: Custom integration; coordinator details in CLAUDE.md.
+    comment: Custom integration; coordinator details in docs/architecture.md.
   docs-examples:
     status: exempt
     comment: Custom integration; examples in README.
@@ -78,7 +78,7 @@ rules:
     comment: No external devices; integration manages local data.
   docs-supported-functions:
     status: exempt
-    comment: Custom integration; service reference in README.
+    comment: Custom integration; entities in README, action reference in docs/automations.md.
   docs-troubleshooting:
     status: exempt
     comment: Custom integration; troubleshooting in README.

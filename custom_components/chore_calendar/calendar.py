@@ -117,7 +117,7 @@ def _make_completed_event(
 
     Returns None when the chore has no completion, or when its
     ``last_completed`` precedes the per-list ``completed_cleared_at`` cutoff
-    (set by ``hide_completed_items`` / ``todo.remove_completed_items``).
+    (set by ``chore_calendar.hide_completed_items``).
     """
     if chore.last_completed is None:
         return None

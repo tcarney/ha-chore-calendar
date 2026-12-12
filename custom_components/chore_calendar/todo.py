@@ -35,7 +35,7 @@ Recurring chores are deliberate setup and keep their doorway in
 — it lives and dies entirely within todo semantics.
 
 ``DELETE_TODO_ITEM`` stays unadvertised — deletes are ambiguous between
-occurrence and series (see SPECS.md).
+occurrence and series (see docs/platforms.md).
 """
 
 from __future__ import annotations
